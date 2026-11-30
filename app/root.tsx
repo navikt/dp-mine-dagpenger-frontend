@@ -16,6 +16,7 @@ import {
 import { useInjectDecoratorScript } from "./hooks/useInjectDecoratorScript";
 import { getDecoratorHTML } from "./models/decorator.server";
 import { getHarAktivDagpengerett } from "./models/getAktivDagpengerett.server";
+import { hentBeregninger, type Beregninger } from "./models/hentBeregninger.server";
 import { getBankAccountNumber, type IKonto } from "./models/getBankAccountNumber.server";
 import { getSAFJournalposter } from "./models/getSAFJournalposter.server";
 import { getSession, type ISessionData } from "./models/getSession.server";
@@ -114,6 +115,7 @@ export type RootLoaderType = {
   bankAccountNumber: INetworkResponse<IKonto>;
   journalposter: INetworkResponse<IJournalpost[]>;
   aktivDagpengerett: INetworkResponse<boolean>;
+  beregninger: Promise<INetworkResponse<Beregninger | null>>;
   meldekort: INetworkResponse<MeldekortStatus>;
   dagensDatoNorge: string;
 };
@@ -138,15 +140,31 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<RootLoade
 
   const session = await getSession(request);
   const abTesting = unleash.isEnabled("dp-mine-dagpenger-frontend.ab-testing");
-  const [soknader, arbeidssøkerStatus, bankAccountNumber, journalposter, aktivDagpengerett, meldekort] =
-    await Promise.all([
-      hentSøknader(request),
-      hentArbeidssøkerStatus(request),
-      getBankAccountNumber(request),
-      getSAFJournalposter(request),
-      getHarAktivDagpengerett(request),
-      hentMeldekort(request),
-    ]);
+  const aktivDagpengerettPromise = getHarAktivDagpengerett(request);
+  const beregningerPromise = aktivDagpengerettPromise.then(
+    async (rettighet): RootLoaderType["beregninger"] => {
+      if (rettighet.status === "success" && rettighet.data === true) {
+        return hentBeregninger(request);
+      }
+
+      return { status: "success", data: null };
+    }
+  );
+  const [
+    soknader,
+    arbeidssøkerStatus,
+    bankAccountNumber,
+    journalposter,
+    aktivDagpengerett,
+    meldekort,
+  ] = await Promise.all([
+    hentSøknader(request),
+    hentArbeidssøkerStatus(request),
+    getBankAccountNumber(request),
+    getSAFJournalposter(request),
+    aktivDagpengerettPromise,
+    hentMeldekort(request),
+  ]);
 
   return {
     decoratorFragments,
@@ -175,6 +193,7 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<RootLoade
     bankAccountNumber,
     journalposter,
     aktivDagpengerett,
+    beregninger: beregningerPromise,
     meldekort,
     dagensDatoNorge: norskKalenderdato(new Date()),
   };
@@ -193,12 +212,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {parse(DECORATOR_HEAD_ASSETS, { trim: true })}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.SKYRA_CONFIG = { org: 'arbeids-og-velferdsetaten-nav' }`,
-          }}
-        />
-        <script src="https://survey.skyra.no/skyra-survey.js" async></script>
+        {env.IS_LOCALHOST !== "true" && (
+          <>
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.SKYRA_CONFIG = { org: 'arbeids-og-velferdsetaten-nav' }`,
+              }}
+            />
+            <script src="https://survey.skyra.no/skyra-survey.js" async></script>
+          </>
+        )}
         <Meta />
         <Links />
       </head>

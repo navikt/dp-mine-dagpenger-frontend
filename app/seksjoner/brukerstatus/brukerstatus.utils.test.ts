@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { harAktivDagpengerRett } from "./aktivDagpengerett.utils";
+import { harAktivDagpengerRett } from "./brukerstatus.utils";
 
-describe("skalViseAktivDagpengerettAlert", () => {
+describe("harAktivDagpengerRett", () => {
   test(`skal returnere true når status er success og data er true`, () => {
     // Gitt
     const aktivDagpengerett = { status: "success" as const, data: true };
