@@ -224,15 +224,7 @@ test("viser bekreftet innvilget status uten felter vi mangler data til og behold
   expect(html).toContain('slug="arbeids-og-velferdsetaten-nav/mine-dagpenger-status-i-sak-copy"');
 });
 
-test.each([
-  { dager: 104, tekst: "20 uker og 4 dager" },
-  { dager: 10, tekst: "2 uker" },
-  { dager: 6, tekst: "1 uke og 1 dag" },
-  { dager: 5, tekst: "1 uke" },
-  { dager: 4, tekst: "4 dager" },
-  { dager: 1, tekst: "1 dag" },
-  { dager: 0, tekst: "0 dager" },
-])("viser innvilget fra og $tekst fra beregningene", async ({ dager, tekst }) => {
+test("viser innvilget fra, men ikke gjenstående tid fra beregningene", async () => {
   loaderData.beregninger = Promise.resolve({
     status: "success",
     data: {
@@ -240,7 +232,7 @@ test.each([
       tilOgMedDagpengerPeriode: null,
       sats: 1000,
       utbetaltBeløp: 10000,
-      gjenståendeDager: dager,
+      gjenståendeDager: 104,
     },
   });
 
@@ -248,8 +240,8 @@ test.each([
 
   expect(html).toContain("Innvilget fra");
   expect(html).toContain("1. juni 2026");
-  expect(html).toContain("Gjenstående tid");
-  expect(html).toContain(`>${tekst}</dd>`);
+  expect(html).not.toContain("Gjenstående tid");
+  expect(html).not.toContain("20 uker og 4 dager");
   expect(html).not.toContain("Sist oppdatert");
 });
 
@@ -281,7 +273,7 @@ test("strømmer bekreftet status før beregningsopplysningene er klare", async (
 
   expect(førsteHtml).toContain("Din dagpengerett");
   expect(førsteHtml).toContain("Innvilget dagpenger");
-  expect(førsteHtml).not.toContain("Gjenstående tid");
+  expect(førsteHtml).not.toContain("Innvilget fra");
 
   resolve({
     status: "success",
@@ -301,8 +293,9 @@ test("strømmer bekreftet status før beregningsopplysningene er klare", async (
     restenAvHtml += decoder.decode(value, { stream: true });
   }
 
-  expect(restenAvHtml).toContain("Gjenstående tid");
-  expect(restenAvHtml).toContain("20 uker og 4 dager");
+  expect(restenAvHtml).toContain("Innvilget fra");
+  expect(restenAvHtml).toContain("1. juni 2026");
+  expect(restenAvHtml).not.toContain("Gjenstående tid");
 });
 
 test("beholder bekreftet status og viser feil hvis beregningsstrømmen avvises", async () => {
