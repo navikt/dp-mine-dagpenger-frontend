@@ -5,7 +5,7 @@ import { useTypedRouteLoaderData } from "~/hooks/useTypedRouteLoaderData";
 import type { Beregninger } from "~/models/hentBeregninger.server";
 import { formaterDato } from "~/utils/dato.utils";
 import { getEnv } from "~/utils/env.utils";
-import { formaterGjenståendeTid } from "./brukerstatus.utils";
+// 
 import styles from "./DagpengerettStatuskort.module.css";
 
 export function DagpengerettStatuskort() {
@@ -68,14 +68,14 @@ function DagpengerettDetaljer({ beregningsdata }: { beregningsdata: Beregninger 
               {formaterDato(beregningsdata.fraOgMedDagpengerPeriode)}
             </BodyShort>
           </div>
-          <div>
+          {/* <div>
             <BodyShort as="dt" size="small">
               Gjenstående tid
             </BodyShort>
             <BodyShort as="dd" weight="semibold" className={styles.statusverdi}>
               {formaterGjenståendeTid(beregningsdata.gjenståendeDager)}
             </BodyShort>
-          </div>
+          </div> */}
         </>
       )}
     </HGrid>
