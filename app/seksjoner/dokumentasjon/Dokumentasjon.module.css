@@ -1,0 +1,40 @@
+.dokumentliste {
+  display: grid;
+  gap: var(--ax-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.documentTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--ax-space-16);
+}
+
+.documentLink {
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+
+.externalIcon {
+  flex-shrink: 0;
+}
+
+.attachments {
+  margin-top: var(--ax-space-16);
+}
+
+.attachmentList {
+  display: grid;
+  gap: var(--ax-space-8);
+  margin: var(--ax-space-8) 0 0;
+  padding-inline-start: var(--ax-space-20);
+  overflow-wrap: anywhere;
+}
+
+.showAllDocumentButtonContainer {
+  display: flex;
+  justify-content: center;
+}

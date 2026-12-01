@@ -1,7 +1,7 @@
 import { Heading } from "@navikt/ds-react";
 import { useSanity } from "~/hooks/useSanity";
-import { ExternalLink } from "../ExternalLink";
-import { PortableTextRenderer } from "../portable-text/PortableTextRenderer";
+import { ExternalLink } from "~/components/ExternalLink";
+import { PortableTextRenderer } from "~/components/portable-text/PortableTextRenderer";
 import styles from "./MeldFraOmEndring.module.css";
 
 export function MeldFraOmEndring() {

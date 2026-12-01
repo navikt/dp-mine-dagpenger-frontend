@@ -3,7 +3,7 @@ import { useRouteLoaderData } from "react-router";
 import { useSanity } from "~/hooks/useSanity";
 import { formatAccountNumber } from "~/utils/accountNumber.utils";
 import styles from "./UtbetalingOgKontonummer.module.css";
-import { PortableTextRenderer } from "../portable-text/PortableTextRenderer";
+import { PortableTextRenderer } from "~/components/portable-text/PortableTextRenderer";
 
 export function UtbetalingOgKontonummer() {
   const { getAppText, getRichText, getLink } = useSanity();

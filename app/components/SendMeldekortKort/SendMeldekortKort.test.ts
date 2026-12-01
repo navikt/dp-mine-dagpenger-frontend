@@ -40,20 +40,20 @@ vi.mock("~/seksjoner/arbeidssoker/Arbeidssoker", () => ({
   Arbeidssoker: () => null,
 }));
 
-vi.mock("~/components/utbetaling-og-kontonummer/UtbetalingOgKontonummer", () => ({
+vi.mock("~/seksjoner/utbetaling-og-kontonummer/UtbetalingOgKontonummer", () => ({
   UtbetalingOgKontonummer: () => null,
 }));
 
-vi.mock("~/components/meld-fra-om-endring/MeldFraOmEndring", () => ({
+vi.mock("~/seksjoner/meld-fra-om-endring/MeldFraOmEndring", () => ({
   MeldFraOmEndring: () => null,
 }));
 
-vi.mock("~/components/shortcuts/Shortcuts", () => ({
-  Shortcuts: () => null,
+vi.mock("~/seksjoner/snarveier/Snarveier", () => ({
+  Snarveier: () => null,
 }));
 
-vi.mock("~/components/journalposter/JournalpostList", () => ({
-  JournalpostList: () => null,
+vi.mock("~/seksjoner/dokumentasjon/Dokumentasjon", () => ({
+  Dokumentasjon: () => null,
 }));
 
 function lagMeldekort(kanSendesFra: string, fristForInnsending = "2026-11-02"): MeldekortTilUtfylling {

@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { Heading } from "@navikt/ds-react";
-import { UtbetalingOgKontonummer } from "~/components/utbetaling-og-kontonummer/UtbetalingOgKontonummer";
-import { JournalpostList } from "~/components/journalposter/JournalpostList";
-import { MeldFraOmEndring } from "~/components/meld-fra-om-endring/MeldFraOmEndring";
+import { UtbetalingOgKontonummer } from "~/seksjoner/utbetaling-og-kontonummer/UtbetalingOgKontonummer";
+import { Dokumentasjon } from "~/seksjoner/dokumentasjon/Dokumentasjon";
+import { MeldFraOmEndring } from "~/seksjoner/meld-fra-om-endring/MeldFraOmEndring";
 import { SendMeldekortKort } from "~/components/SendMeldekortKort/SendMeldekortKort";
-import { Shortcuts } from "~/components/shortcuts/Shortcuts";
+import { Snarveier } from "~/seksjoner/snarveier/Snarveier";
 import { UxsignalsWidget } from "~/components/UxsignalsWidget";
 import { getEnv } from "~/utils/env.utils";
 import { useSanity } from "~/hooks/useSanity";
@@ -40,8 +40,8 @@ export default function MineDagpenger() {
       <Arbeidssoker />
       <UtbetalingOgKontonummer />
       <MeldFraOmEndring />
-      <Shortcuts />
-      <JournalpostList />
+      <Snarveier />
+      <Dokumentasjon />
     </main>
   );
 }

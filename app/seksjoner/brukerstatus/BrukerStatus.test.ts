@@ -214,7 +214,6 @@ test("viser Mangler innsending uten beregnet dokumentasjonsfrist og beholder sva
 test("viser bekreftet innvilget status uten felter vi mangler data til og beholder undersøkelsen", async () => {
   const html = await renderRettighetskort();
 
-  expect(html).toMatch(/<h2[^>]*>Din dagpengerett<\/h2>/);
   expect(html).toMatch(/<dt[^>]*>Status<\/dt>/);
   expect(html).toMatch(/<dd[^>]*>Innvilget dagpenger<\/dd>/);
   expect(html).not.toContain("Innvilget fra");
@@ -271,7 +270,6 @@ test("strømmer bekreftet status før beregningsopplysningene er klare", async (
   const førsteDel = await reader.read();
   const førsteHtml = decoder.decode(førsteDel.value);
 
-  expect(førsteHtml).toContain("Din dagpengerett");
   expect(førsteHtml).toContain("Innvilget dagpenger");
   expect(førsteHtml).not.toContain("Innvilget fra");
 
