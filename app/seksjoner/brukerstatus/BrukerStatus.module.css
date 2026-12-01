@@ -66,10 +66,6 @@
   margin-top: var(--ax-space-16);
 }
 
-.ettersendingFrist {
-  white-space: nowrap;
-}
-
 .sendDokumentasjonLink {
   margin-top: var(--ax-space-16);
   margin-bottom: var(--ax-space-24);

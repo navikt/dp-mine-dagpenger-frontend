@@ -22,6 +22,16 @@ export const handlers = [
     return HttpResponse.json({ harAktivDagpengerett: false });
   }),
 
+  http.get(`${getEnv("DP_INNSYN_URL")}/beregninger`, () => {
+    return HttpResponse.json({
+      fraOgMedDagpengerPeriode: "2026-06-01",
+      tilOgMedDagpengerPeriode: null,
+      sats: 1000,
+      utbetaltBeløp: 10000,
+      gjenståendeDager: 104,
+    });
+  }),
+
   http.get("https://rt6o382n.apicdn.sanity.io/*", () => {
     return passthrough();
   }),
@@ -38,7 +48,7 @@ export const handlers = [
     return passthrough();
   }),
 
-  http.post("https://safselvbetjening-q2.dev-fss-pub.nais.io/graphql", () => {
+  http.post(`${getEnv("SAF_URL")}/graphql`, () => {
     return passthrough();
   }),
 ];

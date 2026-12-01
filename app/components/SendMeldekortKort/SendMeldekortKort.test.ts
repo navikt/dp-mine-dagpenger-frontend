@@ -3,10 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { RootLoaderType } from "~/root";
 import type { MeldekortTilUtfylling } from "~/models/hentMeldekort.server";
-import { PageHero } from "~/components/page-hero/PageHero";
+import MineDagpenger from "~/routes/_index";
 import { SendMeldekortKort } from "./SendMeldekortKort";
 
-let loaderData: Pick<RootLoaderType, "meldekort" | "aktivDagpengerett" | "dagensDatoNorge">;
+let loaderData: Pick<RootLoaderType, "meldekort" | "aktivDagpengerett" | "dagensDatoNorge" | "soknader">;
 
 vi.mock("~/hooks/useTypedRouteLoaderData", () => ({
   useTypedRouteLoaderData: () => loaderData,
@@ -24,8 +24,36 @@ vi.mock("~/hooks/useSanity", () => ({
   }),
 }));
 
-vi.mock("~/components/aktiv-dagpengerett/AktivDagpengerettAlert", () => ({
-  AktivDagpengerettAlert: () => "dagpengerett-varsel",
+vi.mock("~/seksjoner/brukerstatus/DagpengerettStatuskort", () => ({
+  DagpengerettStatuskort: () => "dagpengerett-statuskort",
+}));
+
+vi.mock("~/components/UxsignalsWidget", () => ({
+  UxsignalsWidget: () => null,
+}));
+
+vi.mock("~/seksjoner/meldekort/MeldekortSeksjon", () => ({
+  default: () => null,
+}));
+
+vi.mock("~/seksjoner/arbeidssoker/Arbeidssoker", () => ({
+  Arbeidssoker: () => null,
+}));
+
+vi.mock("~/components/utbetaling-og-kontonummer/UtbetalingOgKontonummer", () => ({
+  UtbetalingOgKontonummer: () => null,
+}));
+
+vi.mock("~/components/meld-fra-om-endring/MeldFraOmEndring", () => ({
+  MeldFraOmEndring: () => null,
+}));
+
+vi.mock("~/components/shortcuts/Shortcuts", () => ({
+  Shortcuts: () => null,
+}));
+
+vi.mock("~/components/journalposter/JournalpostList", () => ({
+  JournalpostList: () => null,
 }));
 
 function lagMeldekort(kanSendesFra: string, fristForInnsending = "2026-11-02"): MeldekortTilUtfylling {
@@ -49,6 +77,10 @@ describe("SendMeldekortKort", () => {
     loaderData = {
       dagensDatoNorge: "2026-10-27",
       aktivDagpengerett: { status: "success", data: false },
+      soknader: {
+        status: "success",
+        data: { fullførteSøknader: [], påbegyntesøknad: null },
+      },
       meldekort: {
         status: "success",
         data: {
@@ -113,16 +145,36 @@ describe("SendMeldekortKort", () => {
   });
 
   test.each([false, true])(
-    "viser kortet i PageHero uavhengig av aktiv dagpengerett (%s)",
+    "viser kortet etter sidetittelen og før status på forsiden uavhengig av aktiv dagpengerett (%s)",
     (harDagpengerett) => {
       loaderData.aktivDagpengerett = { status: "success", data: harDagpengerett };
-      const html = renderToStaticMarkup(createElement(PageHero));
+      loaderData.soknader = {
+        status: "success",
+        data: {
+          påbegyntesøknad: null,
+          fullførteSøknader: [{
+            søknadId: "søknad-1",
+            tittel: "Min søknad",
+            innsendtTimestamp: "2026-10-25T10:00:00Z",
+            oppdatertTidspunkt: "2026-10-25T10:00:00Z",
+            status: "INNSENDT",
+            søknadVedtak: "vedtak",
+            manglendeDokumentasjonskrav: [],
+          }],
+        },
+      };
+      const html = renderToStaticMarkup(createElement(MineDagpenger));
 
       expect(html).toContain("Send meldekort");
+      expect(html).toMatch(/<h1[^>]*>sidetittel<\/h1>/);
+      expect(html.indexOf("sidetittel")).toBeLessThan(html.indexOf("Send meldekort"));
       if (harDagpengerett) {
-        expect(html.indexOf("Send meldekort")).toBeLessThan(html.indexOf("dagpengerett-varsel"));
+        expect(html.indexOf("Send meldekort")).toBeLessThan(html.indexOf("dagpengerett-statuskort"));
+        expect(html).not.toContain("Min søknad");
       } else {
-        expect(html).not.toContain("dagpengerett-varsel");
+        expect(html).not.toContain("dagpengerett-statuskort");
+        expect(html).toContain("Min søknad");
+        expect(html.indexOf("Send meldekort")).toBeLessThan(html.indexOf("Min søknad"));
       }
     }
   );

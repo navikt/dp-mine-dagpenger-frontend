@@ -4,7 +4,7 @@ import { addWeeks } from "date-fns";
 import { Dokumentasjonskrav } from "~/components/dokumentasjon/dokumentasjon.types";
 import { ExternalLink } from "~/components/ExternalLink";
 import { FormattedDate } from "~/components/FormattedDate";
-import styles from "~/components/soknad-list/SoknadList.module.css";
+import styles from "./BrukerStatus.module.css";
 import { useSanity } from "~/hooks/useSanity";
 import { ISoknad } from "~/models/hentSøknader.server";
 import { getEnv } from "~/utils/env.utils";
@@ -25,7 +25,6 @@ export function FremhevetFullførtSøknad({ søknad, estimertSaksbehandlingstid 
   const innsendtDato = new Date(innsendtTimestamp);
   const estimertSvarFraDato = addWeeks(innsendtDato, estimertSaksbehandlingstid);
   const estimertSvarTilDato = addWeeks(innsendtDato, estimertSaksbehandlingstid + 1);
-  const ettersendingFrist = addWeeks(innsendtDato, 2);
 
   const manglendeDokumentasjonskrav: Dokumentasjonskrav[] =
     søknad.manglendeDokumentasjonskrav.length > 0
@@ -49,7 +48,7 @@ export function FremhevetFullførtSøknad({ søknad, estimertSaksbehandlingstid 
     <article>
       <Box background="neutral-soft" borderRadius="12">
         <VStack gap="space-12" padding="space-20">
-          <Heading level="3" size="small" className={styles.soknadTitle}>
+          <Heading level="2" size="small" className={styles.soknadTitle}>
             {tittel}
           </Heading>
           <Process hideStatusText={true} className={styles.soknadProcess}>
@@ -71,19 +70,11 @@ export function FremhevetFullførtSøknad({ søknad, estimertSaksbehandlingstid 
                   {manglendeDokumentasjonskrav.map((krav) => (
                     <Box key={krav.id} background="default" padding="space-16" borderRadius="8">
                       <HStack justify="space-between" wrap={false} align="start" gap="space-12">
-                        <Heading size="xsmall" level="4">
+                        <Heading size="xsmall" level="3">
                           {krav.tittel}
                         </Heading>
-                        <Tag variant="warning" size="xsmall">
-
-                          <BodyShort textColor="subtle" size="small" className={styles.ettersendingFrist}>
-                            Frist{" "}
-                            <FormattedDate
-                              date={ettersendingFrist.toString()}
-                              bareDato={true}
-                              utenÅrstall={true}
-                            />
-                          </BodyShort>
+                        <Tag variant="moderate" data-color="warning" size="xsmall">
+                          Mangler innsending
                         </Tag>
                       </HStack>
                     </Box>
@@ -130,16 +121,18 @@ export function FremhevetFullførtSøknad({ søknad, estimertSaksbehandlingstid 
           </Process>
         </VStack>
       </Box>
-      <Box
-        background="neutral-soft"
-        className={classNames({ "mt-1": manglendeDokumentasjonskrav.length > 1 })}
-        padding="space-20"
-        borderRadius="0 0 12 12"
-      >
-        <nav className={styles.soknadLinksContainerForSkyra}>
-          <skyra-survey slug="arbeids-og-velferdsetaten-nav/mine-dagpenger-status-i-sak" />
-        </nav>
-      </Box>
+      {getEnv("IS_LOCALHOST") !== "true" && (
+        <Box
+          background="neutral-soft"
+          className={classNames({ "mt-1": manglendeDokumentasjonskrav.length > 1 })}
+          padding="space-20"
+          borderRadius="0 0 12 12"
+        >
+          <div className={styles.soknadLinksContainerForSkyra}>
+            <skyra-survey slug="arbeids-og-velferdsetaten-nav/mine-dagpenger-status-i-sak" />
+          </div>
+        </Box>
+      )}
     </article>
   );
 }
