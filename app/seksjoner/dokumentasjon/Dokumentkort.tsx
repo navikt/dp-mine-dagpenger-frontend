@@ -10,22 +10,26 @@ import styles from "./Dokumentasjon.module.css";
 
 export function Dokumentkort({
   journalpostId,
-  datoOpprettet,
+  tittel,
+  datoMottatt,
+  datoEkspedert,
   dokumenter,
   brukerErAvsenderEllerMottaker,
   journalposttype,
 }: IJournalpost) {
   const { getAppText } = useSanity();
 
-  const mainDocument = dokumenter.filter((dokument) => dokument.type === "Hoved")[0];
+  const mainDocument = dokumenter.find((dokument) => dokument.type === "Hoved");
   const attachments = dokumenter.filter((dokument) => dokument.type === "Vedlegg");
   const sender = hentAvsender({ journalposttype, brukerErAvsenderEllerMottaker });
-  const mainDocumentTitle = mainDocument?.tittel || getAppText("journalpost.dokument-uten-tittel");
+  const dokumentdato = journalposttype === "U" ? datoEkspedert : datoMottatt;
+  const mainDocumentTitle =
+    (mainDocument ? mainDocument.tittel : tittel) || getAppText("journalpost.dokument-uten-tittel");
   const metadata = (
     <>
-      {datoOpprettet && (
+      {dokumentdato && (
         <>
-          <time dateTime={datoOpprettet}>{formaterDato(datoOpprettet)}</time>
+          <time dateTime={dokumentdato}>{formaterDato(dokumentdato)}</time>
           {" — "}
         </>
       )}
@@ -52,7 +56,7 @@ export function Dokumentkort({
         className={styles.documentTitle}
         spacing
       >
-        {mainDocument.brukerHarTilgang ? (
+        {mainDocument?.brukerHarTilgang ? (
           <>
             <Link
               href={`${documentBaseUrl}/${mainDocument.dokumentInfoId}`}
@@ -71,7 +75,7 @@ export function Dokumentkort({
         )}
       </Heading>
       <BodyShort>{metadata}</BodyShort>
-      {!mainDocument.brukerHarTilgang && <HiddenDocument />}
+      {!mainDocument?.brukerHarTilgang && <HiddenDocument />}
       {attachments.length > 0 && (
         <div className={styles.attachments}>
           <BodyShort weight="semibold" id={`vedlegg-${journalpostId}`}>

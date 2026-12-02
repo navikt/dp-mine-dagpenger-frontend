@@ -69,7 +69,8 @@ export interface IJournalpost {
   relevanteDatoer?: Array<RelevantDato | null>;
   tema: string;
   tittel: string;
-  datoOpprettet?: string | null;
+  datoMottatt?: string | null;
+  datoEkspedert?: string | null;
   brukerErAvsenderEllerMottaker?: boolean;
 }
 
@@ -81,12 +82,14 @@ export interface IDokument {
   brukerHarTilgang?: boolean;
 }
 
-export function settDatoOpprettet({ relevanteDatoer, ...rest }: IJournalpost): IJournalpost {
-  const datoOpprettet = relevanteDatoer?.find((dato) => dato?.datotype === "DATO_OPPRETTET");
+export function settDokumentdatoer({ relevanteDatoer, ...rest }: IJournalpost): IJournalpost {
+  const datoMottatt = relevanteDatoer?.find((dato) => dato?.datotype === "DATO_REGISTRERT");
+  const datoEkspedert = relevanteDatoer?.find((dato) => dato?.datotype === "DATO_EKSPEDERT");
 
   return {
-    datoOpprettet: datoOpprettet?.dato,
     ...rest,
+    datoMottatt: datoMottatt?.dato,
+    datoEkspedert: datoEkspedert?.dato,
   };
 }
 

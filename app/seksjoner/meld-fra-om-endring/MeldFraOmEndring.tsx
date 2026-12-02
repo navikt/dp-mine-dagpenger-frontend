@@ -17,14 +17,14 @@ export function MeldFraOmEndring() {
       </Heading>
       <div className={styles.container}>
         <PortableTextRenderer value={getRichText("meld-fra-om-endring.informasjon")} />
-        <nav className={styles.navigationContainer}>
+        <div className={styles.navigationContainer}>
           <ExternalLink size="small" to={meldFraOmEndringerLink.linkUrl} asButtonVariant="primary">
             {meldFraOmEndringerLink.linkText}
           </ExternalLink>
           <ExternalLink size="small" to={sendInnDokumentLink.linkUrl} asButtonVariant="secondary">
             {sendInnDokumentLink.linkText}
           </ExternalLink>
-        </nav>
+        </div>
       </div>
     </section>
   );

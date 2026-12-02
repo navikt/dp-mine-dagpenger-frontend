@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { RootLoaderType } from "~/root";
-import type { IJournalpost } from "~/utils/safJournalposter.utils";
+import { type IJournalpost, settDokumentdatoer } from "~/utils/safJournalposter.utils";
 import { Dokumentasjon } from "./Dokumentasjon";
 
 let journalposter: RootLoaderType["journalposter"];
@@ -31,7 +31,7 @@ function lagJournalpost(id: string, overrides: Partial<IJournalpost> = {}): IJou
     journalposttype: "U",
     tema: "DAG",
     tittel: `Dokument ${id}`,
-    datoOpprettet: "2023-09-12",
+    datoEkspedert: "2023-09-12",
     brukerErAvsenderEllerMottaker: true,
     dokumenter: [{
       dokumentInfoId: `dokument-${id}`,
@@ -139,7 +139,7 @@ test("viser full dato og riktig avsender under lenkene som åpner PDF i ny fane"
     status: "success",
     data: [
       lagJournalpost("1"),
-      lagJournalpost("2", { journalposttype: "I", datoOpprettet: "2023-08-01" }),
+      lagJournalpost("2", { journalposttype: "I", datoMottatt: "2023-08-01" }),
     ],
   };
 
@@ -156,6 +156,57 @@ test("viser full dato og riktig avsender under lenkene som åpner PDF i ny fane"
   expect(html.indexOf("Dokument 1")).toBeLessThan(html.indexOf("12. september 2023"));
   expect(html).not.toContain(">Vedlegg<");
 });
+
+test.each([
+  ["I", "DATO_REGISTRERT"],
+  ["U", "DATO_EKSPEDERT"],
+] as const)(
+  "viser dokumentets opprinnelige dato, ikke kopieringsdatoen, for journalposttype %s",
+  (journalposttype, datotype) => {
+    journalposter = {
+      status: "success",
+      data: [
+        settDokumentdatoer(lagJournalpost("1", {
+          journalposttype,
+          relevanteDatoer: [
+            { datotype: "DATO_OPPRETTET", dato: "2023-11-30T09:00:00" },
+            { datotype, dato: "2023-11-04T09:00:00" },
+          ],
+        })),
+      ],
+    };
+
+    const html = renderDokumenter();
+
+    expect(html).toContain('<time dateTime="2023-11-04T09:00:00">4. november 2023</time>');
+    expect(html).not.toContain("30. november 2023");
+    expect(html).not.toContain("2023-11-30");
+  }
+);
+
+test.each(["I", "U"] as const)(
+  "viser ikke opprettelsesdato som reserve når dokumentdatoen mangler for journalposttype %s",
+  (journalposttype) => {
+    journalposter = {
+      status: "success",
+      data: [
+        settDokumentdatoer(lagJournalpost("1", {
+          journalposttype,
+          relevanteDatoer: [
+            null,
+            { datotype: "DATO_OPPRETTET", dato: "2023-11-30T09:00:00" },
+          ],
+        })),
+      ],
+    };
+
+    const html = renderDokumenter();
+
+    expect(html).not.toContain("<time");
+    expect(html).not.toContain(" — ");
+    expect(html).toContain(journalposttype === "I" ? "Sendt av deg til NAV" : "Sendt av NAV til deg");
+  }
+);
 
 test("viser vedlegg som egne lenker under metadata uten de gamle dokumentknappene", () => {
   const journalpost = lagJournalpost("1");
@@ -225,6 +276,24 @@ test("beholder forklaringen og viser ingen dokumentlenke når brukeren mangler t
 test("skjuler seksjonen når det ikke finnes dokumenter", () => {
   journalposter = { status: "success", data: [] };
   expect(renderDokumenter()).toBe("");
+});
+
+test("beholder resten av listen og viser forklaringen når en journalpost mangler hoveddokument", () => {
+  journalposter = {
+    status: "success",
+    data: [
+      lagJournalpost("1"),
+      lagJournalpost("2", { tittel: "Vedtak uten dokument", dokumenter: [] }),
+    ],
+  };
+
+  const html = renderDokumenter();
+
+  expect(html.match(/<article\b/g)).toHaveLength(2);
+  expect(html).toContain("Dokument 1");
+  expect(html).toContain("Vedtak uten dokument");
+  expect(html).toContain("skjult-dokument.kan-ikke-vises");
+  expect(html).not.toContain("/api/hent-dokument/2/");
 });
 
 test("beholder feilmeldingen når dokumentene ikke kan hentes", () => {
