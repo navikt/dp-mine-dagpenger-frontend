@@ -1,9 +1,9 @@
 import { Heading, LinkCard } from "@navikt/ds-react";
 import { useSanity } from "~/hooks/useSanity";
 import type { ISanityLink } from "~/sanity/sanity.types";
-import styles from "./Shortcuts.module.css";
+import styles from "./snarveier.module.css";
 
-export function Shortcuts() {
+export function Snarveier() {
   const { getAppText, getLink } = useSanity();
 
   const shortcuts: ISanityLink[] = [

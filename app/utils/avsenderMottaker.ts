@@ -20,7 +20,7 @@ export const meldingInternt = (j: JP) => NOTAT(j) && !BRUKER_ER_AVSENDERMOTTAKER
 type PredikatTekstPar = { predikat: Predikat; tekst: string };
 
 const predikater: PredikatTekstPar[] = [
-  { predikat: sendtFraBrukerTilNAV, tekst: "Innsendt av deg" },
+  { predikat: sendtFraBrukerTilNAV, tekst: "Sendt av deg til NAV" },
   { predikat: sendtFraEksternPartTilNAV, tekst: "Innsendt fra tredjepart" },
   { predikat: sendtFraNAVTilBruker, tekst: "Sendt av NAV til deg" },
   { predikat: sendtFraNAVTilEksternPart, tekst: "Sendt av NAV til tredjepart" },

@@ -1,11 +1,10 @@
-import { BodyShort, Box, Heading, HGrid, InlineMessage } from "@navikt/ds-react";
+import { BodyShort, Box, HGrid, InlineMessage } from "@navikt/ds-react";
 import { Suspense } from "react";
 import { Await } from "react-router";
 import { useTypedRouteLoaderData } from "~/hooks/useTypedRouteLoaderData";
 import type { Beregninger } from "~/models/hentBeregninger.server";
 import { formaterDato } from "~/utils/dato.utils";
 import { getEnv } from "~/utils/env.utils";
-// 
 import styles from "./DagpengerettStatuskort.module.css";
 
 export function DagpengerettStatuskort() {
@@ -14,9 +13,6 @@ export function DagpengerettStatuskort() {
   return (
     <>
       <Box background="success-soft" padding="space-20" borderRadius="12">
-        <Heading level="2" size="small" spacing>
-          Din dagpengerett
-        </Heading>
         <Suspense fallback={<DagpengerettDetaljer beregningsdata={null} />}>
           <Await
             resolve={beregninger}
