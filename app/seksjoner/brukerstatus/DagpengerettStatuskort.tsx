@@ -5,7 +5,6 @@ import { useTypedRouteLoaderData } from "~/hooks/useTypedRouteLoaderData";
 import type { Beregninger } from "~/models/hentBeregninger.server";
 import { formaterDato } from "~/utils/dato.utils";
 import { getEnv } from "~/utils/env.utils";
-//
 import styles from "./DagpengerettStatuskort.module.css";
 
 export function DagpengerettStatuskort() {
