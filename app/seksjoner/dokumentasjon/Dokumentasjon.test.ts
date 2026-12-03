@@ -26,12 +26,14 @@ vi.mock("~/hooks/useSanity", () => ({
 }));
 
 function lagJournalpost(id: string, overrides: Partial<IJournalpost> = {}): IJournalpost {
+  const journalposttype = overrides.journalposttype ?? "U";
+
   return {
     journalpostId: id,
-    journalposttype: "U",
+    journalposttype,
     tema: "DAG",
     tittel: `Dokument ${id}`,
-    datoEkspedert: "2023-09-12",
+    datoEkspedert: journalposttype === "U" ? "2023-09-12" : undefined,
     brukerErAvsenderEllerMottaker: true,
     dokumenter: [{
       dokumentInfoId: `dokument-${id}`,
@@ -138,7 +140,7 @@ test("viser full dato og riktig avsender under lenkene som åpner PDF i ny fane"
   journalposter = {
     status: "success",
     data: [
-      lagJournalpost("1"),
+      lagJournalpost("1", { journalposttype: "U", datoEkspedert: "2023-09-12" }),
       lagJournalpost("2", { journalposttype: "I", datoMottatt: "2023-08-01" }),
     ],
   };
@@ -161,7 +163,7 @@ test.each([
   ["I", "DATO_REGISTRERT"],
   ["U", "DATO_EKSPEDERT"],
 ] as const)(
-  "viser dokumentets opprinnelige dato, ikke kopieringsdatoen, for journalposttype %s",
+  "viser valgt SAF-dato fremfor opprettelsesdato for journalposttype %s",
   (journalposttype, datotype) => {
     journalposter = {
       status: "success",
