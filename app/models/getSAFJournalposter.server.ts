@@ -8,7 +8,7 @@ import {
   berikDokumentMedType,
   graphqlQuery,
   type IJournalpost,
-  settDatoOpprettet,
+  settDokumentdatoer,
 } from "~/utils/safJournalposter.utils";
 import { type INetworkResponse } from "./networkResponse";
 import { logger } from "~/utils/logger.utils";
@@ -44,7 +44,7 @@ export async function getSAFJournalposter(
       .journalposter as IJournalpost[];
 
     const journalposter = journalposterResponse
-      .map(settDatoOpprettet)
+      .map(settDokumentdatoer)
       .map((journalpost: IJournalpost) => berikAvsenderEllerMottaker(journalpost, fnr))
       .map(({ journalpostId, dokumenter, ...rest }): IJournalpost => {
         return {
