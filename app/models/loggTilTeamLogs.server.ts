@@ -1,7 +1,7 @@
-import { getEnv } from "./env.utils";
-import { logger } from "./logger.utils";
+import { getEnv } from "~/utils/env.utils";
+import { logger } from "~/utils/logger.utils";
 
-export async function sikkerLogs(error: unknown): Promise<void> {
+export async function loggTilTeamLogs(error: unknown): Promise<void> {
   const metadata = {
     google_cloud_project: process.env.GOOGLE_CLOUD_PROJECT,
     nais_namespace_name: process.env.NAIS_NAMESPACE,

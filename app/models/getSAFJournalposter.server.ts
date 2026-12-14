@@ -12,7 +12,7 @@ import {
 } from "~/utils/safJournalposter.utils";
 import { type INetworkResponse } from "./networkResponse";
 import { logger } from "~/utils/logger.utils";
-import { sikkerLogs } from "~/utils/sikkerLogs.server";
+import { loggTilTeamLogs } from "./loggTilTeamLogs.server";
 
 export async function getSAFJournalposter(
   request: Request
@@ -60,7 +60,7 @@ export async function getSAFJournalposter(
     };
   } catch (error: unknown) {
     if (getEnv("APP_ENV") !== "development") {
-      void sikkerLogs(error);
+      void loggTilTeamLogs(error);
     }
 
     return {
