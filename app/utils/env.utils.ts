@@ -25,6 +25,7 @@ interface IEnv {
   SAF_TOKEN: string;
   SAF_SCOPE: string;
   SAF_CLUSTER: string;
+  TEAM_LOGS_URL: string;
   UXSIGNALS_ENABLED: string;
   UXSIGNALS_MODE: string;
   UNLEASH_SERVER_API_URL: string;
