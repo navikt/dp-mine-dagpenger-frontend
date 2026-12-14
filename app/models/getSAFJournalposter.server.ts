@@ -58,15 +58,14 @@ export async function getSAFJournalposter(
       status: "success",
       data: journalposter,
     };
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Feil ved henting av dokumenter";
-
-    logger.error(errorMessage);
+    logger.error("Feilet ved henting av journalposter");
     return {
       status: "error",
       error: {
         statusCode: 500,
-        statusText: errorMessage,
+        statusText: "Feilet ved henting av journalposter",
       },
     };
   }
