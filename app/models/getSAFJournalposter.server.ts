@@ -54,8 +54,6 @@ export async function getSAFJournalposter(
         };
       });
 
-    teamLogs.info("Hentet journalposter fra SAF");
-
     return {
       status: "success",
       data: journalposter,
