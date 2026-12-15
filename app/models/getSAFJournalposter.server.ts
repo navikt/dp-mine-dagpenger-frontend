@@ -54,18 +54,14 @@ export async function getSAFJournalposter(
         };
       });
 
-    if (getEnv("APP_ENV") !== "development") {
-      teamLogs.info("Hentet journalposter fra SAF");
-    }
+    teamLogs.info("Hentet journalposter fra SAF");
 
     return {
       status: "success",
       data: journalposter,
     };
   } catch (error: unknown) {
-    if (getEnv("APP_ENV") !== "development") {
-      teamLogs.error(error);
-    }
+    teamLogs.error(error);
 
     return {
       status: "error",
