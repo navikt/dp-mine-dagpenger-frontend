@@ -12,7 +12,7 @@ import {
 } from "~/utils/safJournalposter.utils";
 import { type INetworkResponse } from "./networkResponse";
 import { logger } from "~/utils/logger.utils";
-import { loggTilTeamLogs } from "./loggTilTeamLogs.server";
+import { teamLogs } from "./loggTilTeamLogs.server";
 
 export async function getSAFJournalposter(
   request: Request
@@ -54,13 +54,17 @@ export async function getSAFJournalposter(
         };
       });
 
+    if (getEnv("APP_ENV") !== "development") {
+      teamLogs.info("Hentet journalposter fra SAF");
+    }
+
     return {
       status: "success",
       data: journalposter,
     };
   } catch (error: unknown) {
     if (getEnv("APP_ENV") !== "development") {
-      void loggTilTeamLogs(error);
+      teamLogs.error(error);
     }
 
     return {

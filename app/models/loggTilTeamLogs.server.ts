@@ -1,7 +1,9 @@
 import { getEnv } from "~/utils/env.utils";
 import { logger } from "~/utils/logger.utils";
 
-export async function loggTilTeamLogs(error: unknown): Promise<void> {
+type Nivå = "ERROR" | "WARNING" | "INFO";
+
+async function LoggTilTeamLogs(level: Nivå, melding: unknown): Promise<void> {
   const metadata = {
     google_cloud_project: process.env.GOOGLE_CLOUD_PROJECT,
     nais_namespace_name: process.env.NAIS_NAMESPACE,
@@ -14,7 +16,7 @@ export async function loggTilTeamLogs(error: unknown): Promise<void> {
     return;
   }
 
-  const feilmelding = error instanceof Error ? error.message : String(error);
+  const message = melding instanceof Error ? melding.message : String(melding);
 
   try {
     const response = await fetch(getEnv("TEAM_LOGS_URL"), {
@@ -22,8 +24,8 @@ export async function loggTilTeamLogs(error: unknown): Promise<void> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...metadata,
-        level: "ERROR",
-        message: feilmelding,
+        level,
+        message,
       }),
     });
 
@@ -34,3 +36,9 @@ export async function loggTilTeamLogs(error: unknown): Promise<void> {
     logger.warn("Klarte ikke sende til Team Logs");
   }
 }
+
+export const teamLogs = {
+  error: (melding: unknown) => LoggTilTeamLogs("ERROR", melding),
+  warn: (melding: unknown) => LoggTilTeamLogs("WARNING", melding),
+  info: (melding: unknown) => LoggTilTeamLogs("INFO", melding),
+};

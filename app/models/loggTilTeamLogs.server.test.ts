@@ -3,7 +3,7 @@ import { setupServer } from "msw/node";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSAFJournalposter } from "~/models/getSAFJournalposter.server";
 import { logger } from "~/utils/logger.utils";
-import { loggTilTeamLogs } from "./loggTilTeamLogs.server";
+import { teamLogs } from "./loggTilTeamLogs.server";
 
 vi.mock("@navikt/oasis", () => ({
   parseIdportenToken: () => ({ ok: true, pid: "syntetisk-testbruker" }),
@@ -43,7 +43,7 @@ describe("SAF-feil i Team Logs", () => {
   });
 
   it("sender feilmeldingen til Team Logs", async () => {
-    await loggTilTeamLogs(new Error("Noe gikk galt"));
+    await teamLogs.error(new Error("Noe gikk galt"));
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith("http://team-logs.test", {
       method: "POST",
@@ -54,6 +54,20 @@ describe("SAF-feil i Team Logs", () => {
       }),
     });
     expect(logger.warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["warn", "WARNING"],
+    ["info", "INFO"],
+  ] as const)("sender %s med level %s", async (metode, level) => {
+    await teamLogs[metode]("Melding");
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
+      ...forventetPayload,
+      level,
+      message: "Melding",
+    });
   });
 
   it("sender Team Logs-payload når SAF svarer HTTP 500", async () => {
@@ -81,10 +95,12 @@ describe("SAF-feil i Team Logs", () => {
         status: "error",
         error: { statusCode: 500, statusText: "Feilet ved henting av journalposter" },
       });
-      await expect.poll(() => payload).toEqual({
-        ...forventetPayload,
-        message: expect.stringMatching(/^Simulert SAF-feil: /),
-      });
+      await expect
+        .poll(() => payload)
+        .toEqual({
+          ...forventetPayload,
+          message: expect.stringMatching(/^Simulert SAF-feil: /),
+        });
       expect(JSON.stringify(payload)).not.toContain("syntetisk-testverdi");
     } finally {
       server.close();
@@ -93,7 +109,7 @@ describe("SAF-feil i Team Logs", () => {
 
   it("sender ikke loggmeldingen uten Nais-metadata", async () => {
     vi.stubEnv("NAIS_POD_NAME", undefined);
-    await loggTilTeamLogs(new Error("Simulert SAF-feil"));
+    await teamLogs.error(new Error("Simulert SAF-feil"));
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
@@ -109,7 +125,7 @@ describe("SAF-feil i Team Logs", () => {
       fetchMock.mockResolvedValueOnce(new Response(detaljer, { status: 503 }));
     }
 
-    await loggTilTeamLogs(new Error("Simulert SAF-feil"));
+    await teamLogs.error(new Error("Simulert SAF-feil"));
     expect(logger.warn).toHaveBeenCalledExactlyOnceWith("Klarte ikke sende til Team Logs");
   });
 });
