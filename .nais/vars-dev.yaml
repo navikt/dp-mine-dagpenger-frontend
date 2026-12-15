@@ -16,6 +16,7 @@ okonomi_kontoregister_url: https://sokos-kontoregister-person.intern.dev.nav.no
 dp_soknad_orkestrator_url: http://dp-soknad-orkestrator
 dp_brukerdialog_url: https://arbeid.ansatt.dev.nav.no/dagpenger/dialog/soknad
 dp_meldekort_url: https://dp-meldekort.intern.dev.nav.no
+team_logs_url: http://team-logs.nais-system
 dp_meldekort_audience: dev-gcp:teamdagpenger:dp-meldekort
 saf:
   ingress: safselvbetjening.dev-fss-pub.nais.io

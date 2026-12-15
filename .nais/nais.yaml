@@ -56,6 +56,8 @@ spec:
       value: "{{saf.cluster}}"
     - name: SAF_SCOPE
       value: "{{saf.scope}}"
+    - name: TEAM_LOGS_URL
+      value: "{{team_logs_url}}"
     - name: APP_ENV
       value: "{{app_env}}"
     - name: UXSIGNALS_ENABLED
@@ -90,6 +92,8 @@ spec:
         - host: dagpenger-unleash-api.nav.cloud.nais.io
         - host: "{{saf.ingress}}"
       rules:
+        - application: logging
+          namespace: nais-system
         - application: dp-innsyn
         - application: dp-soknad-orkestrator
         - application: dp-meldekort

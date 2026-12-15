@@ -51,4 +51,8 @@ export const handlers = [
   http.post(`${getEnv("SAF_URL")}/graphql`, () => {
     return passthrough();
   }),
+
+  http.post(getEnv("TEAM_LOGS_URL"), async () => {
+    return passthrough();
+  }),
 ];

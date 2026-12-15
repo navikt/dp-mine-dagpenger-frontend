@@ -12,6 +12,7 @@ import {
 } from "~/utils/safJournalposter.utils";
 import { type INetworkResponse } from "./networkResponse";
 import { logger } from "~/utils/logger.utils";
+import { teamLogs } from "./loggTilTeamLogs.server";
 
 export async function getSAFJournalposter(
   request: Request
@@ -26,7 +27,6 @@ export async function getSAFJournalposter(
   }
 
   const fnr = parsedToken.pid;
-
   const url = `${getEnv("SAF_URL")}/graphql`;
 
   const client = new GraphQLClient(url, {
@@ -54,13 +54,15 @@ export async function getSAFJournalposter(
         };
       });
 
+    teamLogs.info("Hentet journalposter fra SAF");
+
     return {
       status: "success",
       data: journalposter,
     };
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error: unknown) {
-    logger.error("Feilet ved henting av journalposter");
+    teamLogs.error(error);
+
     return {
       status: "error",
       error: {
