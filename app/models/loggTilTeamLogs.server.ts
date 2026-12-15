@@ -4,7 +4,7 @@ import { logger } from "~/utils/logger.utils";
 type Nivå = "ERROR" | "WARNING" | "INFO";
 
 async function LoggTilTeamLogs(level: Nivå, melding: unknown): Promise<void> {
-  if (getEnv("APP_ENV") === "development") return;
+  if (getEnv("APP_ENV") === "IS_LOCALHOST") return;
 
   const metadata = {
     google_cloud_project: process.env.GOOGLE_CLOUD_PROJECT,
