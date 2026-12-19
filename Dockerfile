@@ -40,7 +40,7 @@ FROM scratch AS build-export
 COPY --from=app-build /app/build ./
 
 # runtime
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:24@sha256:f894051fe6994962f6e3c75c837a45e68d25e73621e24bbc0184505f6f54d7f1 AS runtime
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:24@sha256:4a4022771c7ad157279a6f60421910dbdda2a2116dfd8240dc98d0e7532f5c81 AS runtime
 WORKDIR /app
 
 ARG NODE_ENV=production
